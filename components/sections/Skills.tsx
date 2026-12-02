@@ -7,6 +7,11 @@ import { useReveal } from "@/lib/anim";
 
 const ALL = SKILL_RINGS.flatMap((g) => g.items.map((name) => ({ name, category: g.category })));
 
+const DISCIPLINE_COUNT =
+  ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"][
+    SKILL_RINGS.length
+  ] ?? String(SKILL_RINGS.length);
+
 /**
  * Non-interactive rotation hint that sits right above the wheel: two long
  * curved arrows that sweep from the top-center outward and upward, with open
@@ -266,7 +271,7 @@ export default function Skills() {
             </h2>
           </div>
           <p id="skills-help" data-reveal className="max-w-[46ch] text-sm leading-relaxed text-fog">
-            {n} technologies across six disciplines. Drag the cylinder, use the arrow keys, or just keep scrolling — it listens either way.
+            {n} technologies across {DISCIPLINE_COUNT} disciplines. Drag the cylinder, use the arrow keys, or just keep scrolling — it listens either way.
           </p>
         </div>
       </div>

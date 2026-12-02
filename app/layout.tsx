@@ -87,7 +87,7 @@ const PERSON_SCHEMA = {
     addressLocality: "New Delhi",
     addressCountry: "IN",
   },
-  sameAs: [IDENTITY.github, IDENTITY.linkedin, IDENTITY.leetcode],
+  sameAs: [IDENTITY.github, IDENTITY.x, IDENTITY.linkedin, IDENTITY.leetcode],
   knowsAbout: [
     "Full-stack development",
     "Retrieval-augmented generation",

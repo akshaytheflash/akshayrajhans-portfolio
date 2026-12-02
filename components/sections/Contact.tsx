@@ -7,6 +7,7 @@ import { useGenie, useReveal } from "@/lib/anim";
 const CHANNELS = [
   { label: "Email", value: IDENTITY.email, href: `mailto:${IDENTITY.email}` },
   { label: "GitHub", value: IDENTITY.githubHandle, href: IDENTITY.github },
+  { label: "X", value: IDENTITY.xHandle, href: IDENTITY.x },
   { label: "LinkedIn", value: IDENTITY.linkedinHandle, href: IDENTITY.linkedin },
   { label: "LeetCode", value: IDENTITY.leetcodeHandle, href: IDENTITY.leetcode },
   { label: "Phone", value: IDENTITY.phone, href: IDENTITY.phoneHref },

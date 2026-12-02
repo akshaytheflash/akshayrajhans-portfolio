@@ -15,6 +15,8 @@ export const IDENTITY = {
   phoneHref: "tel:+917678296236",
   github: "https://github.com/akshaytheflash",
   githubHandle: "akshaytheflash",
+  x: "https://x.com/akshaytheflash",
+  xHandle: "akshaytheflash",
   leetcode: "https://leetcode.com/u/writtenriddle/",
   leetcodeHandle: "writtenriddle",
   linkedin: "https://www.linkedin.com/in/akshay-rajhans",
@@ -170,27 +172,32 @@ export const PROJECTS: Project[] = [
 export const SKILL_RINGS: { category: string; items: string[] }[] = [
   {
     category: "Languages",
-    items: ["Python", "Go", "TypeScript", "C/C++", "SQL", "JavaScript", "HTML/CSS"],
+    items: ["Python", "Go", "TypeScript", "C/C++", "SQL", "JavaScript"],
   },
   {
     category: "Frameworks",
-    items: ["React.js", "Next.js", "FastAPI", "Django", "DRF", "asyncio", "pytest"],
+    items: ["React.js", "Next.js", "FastAPI", "Django", "DRF"],
   },
   {
-    category: "Cybersecurity",
-    items: ["Penetration Testing", "Vulnerability Assessment", "Memory Forensics", "OWASP Top 10", "Security Scanning"],
+    category: "Security",
+    items: [
+      "Penetration Testing",
+      "Vulnerability Assessment",
+      "Nmap",
+      "Burp Suite",
+      "Wireshark",
+      "Hashcat",
+      "OWASP ZAP",
+      "SecLists",
+    ],
   },
   {
-    category: "Security Tools",
-    items: ["Nmap", "Burp Suite", "Wireshark", "Hashcat", "OWASP ZAP", "SecLists"],
-  },
-  {
-    category: "Developer Tools",
-    items: ["Git", "Docker", "Vercel", "Google Cloud", "Linux", "DNS", "Reverse Proxy"],
+    category: "Infrastructure",
+    items: ["Linux", "Docker", "Git", "Vercel", "Google Cloud", "DNS", "Reverse Proxy"],
   },
   {
     category: "Data & Retrieval",
-    items: ["PostgreSQL", "pgvector", "BM25", "Full-Text Search", "Semantic Search", "Hugging Face"],
+    items: ["PostgreSQL", "pgvector", "BM25", "Hugging Face"],
   },
 ];
 

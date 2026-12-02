@@ -197,6 +197,14 @@ export default function ProjectCaseStudy({ id }: { id: string }) {
             >
               GitHub ↗
             </a>
+            <a
+              href={IDENTITY.x}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="u-sweep hover:text-bone"
+            >
+              X ↗
+            </a>
             <Link href="/" className="u-sweep hover:text-bone">
               Home
             </Link>
