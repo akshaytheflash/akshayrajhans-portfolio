@@ -44,6 +44,7 @@ export default function Cursor() {
       const t = e.target as HTMLElement | null;
       const interactive = t?.closest("a, button, [data-cursor]");
       targetScale = interactive ? 2.4 : 1;
+      kick();
     };
 
     const onLeave = () => {
@@ -53,6 +54,7 @@ export default function Cursor() {
     };
 
     const tick = () => {
+      raf = 0;
       rx += (mx - rx) * 0.16;
       ry += (my - ry) * 0.16;
       scale += (targetScale - scale) * 0.18;
@@ -61,12 +63,22 @@ export default function Cursor() {
       const sx = Math.round(rx * 2) / 2;
       const sy = Math.round(ry * 2) / 2;
       ring.style.transform = `translate3d(${sx}px, ${sy}px, 0) translate(-50%, -50%) scale(${scale})`;
-      raf = requestAnimationFrame(tick);
+
+      // Stop the loop once everything has settled; pointermove restarts it.
+      const settled =
+        Math.abs(mx - rx) < 0.1 &&
+        Math.abs(my - ry) < 0.1 &&
+        Math.abs(targetScale - scale) < 0.002;
+      if (!settled) raf = requestAnimationFrame(tick);
+    };
+
+    const kick = () => {
+      if (!raf) raf = requestAnimationFrame(tick);
     };
 
     window.addEventListener("pointermove", onMove, { passive: true });
     document.documentElement.addEventListener("pointerleave", onLeave);
-    raf = requestAnimationFrame(tick);
+    kick();
 
     return () => {
       document.documentElement.classList.remove("cursor-hidden");

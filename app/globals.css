@@ -19,10 +19,15 @@
 }
 
 html {
-  scroll-behavior: auto;
+  scroll-behavior: smooth;
   /* contain 3D-transformed / offscreen overflow so no horizontal scroll */
   overflow-x: clip;
   width: 100%;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
 
 body {
@@ -49,6 +54,11 @@ main {
   html.cursor-hidden,
   html.cursor-hidden * {
     cursor: none !important;
+  }
+  /* Keep the native I-beam over selectable prose — the custom dot still reads,
+     but losing the text cursor on a text-heavy page is worse than the gain. */
+  html.cursor-hidden :is(p, li, dd, dt, blockquote, figcaption) {
+    cursor: text !important;
   }
 }
 
@@ -87,12 +97,6 @@ main {
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   background-repeat: repeat;
   background-size: 200px 200px;
-  animation: grain-shift 0.9s steps(2) infinite;
-}
-@keyframes grain-shift {
-  0% { transform: translate(0, 0); }
-  50% { transform: translate(1.5%, -1%); }
-  100% { transform: translate(-1%, 1.5%); }
 }
 
 /* Hero title clip reveal */
@@ -121,6 +125,30 @@ main {
   to { opacity: 1; transform: translateY(0); }
 }
 
+/* IntersectionObserver reveals — the `.js` class is added inline before paint,
+   so content never flashes visible and then hides. Opacity (not visibility)
+   keeps revealed content available to assistive technology. */
+.js [data-reveal] {
+  opacity: 0;
+  transform: translateY(24px);
+}
+.js [data-reveal]:not(.is-in) {
+  will-change: opacity, transform;
+}
+.js [data-reveal].is-in {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.9s var(--ease-out-expo),
+    transform 0.9s var(--ease-out-expo);
+}
+
+/* Fade the cylinder edges so mobile clipping reads as intentional. */
+.skills-stage {
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 6%, #000 94%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0%, #000 6%, #000 94%, transparent 100%);
+}
+
 /* Link underline sweep */
 .u-sweep {
   position: relative;
@@ -143,8 +171,10 @@ main {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .grain::after {
-    animation: none;
+  .js [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
   }
   .clip-reveal,
   .clip-reveal-delay,

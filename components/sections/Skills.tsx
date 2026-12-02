@@ -87,7 +87,7 @@ export default function Skills() {
 
   // generous horizontal radius for label spacing
   const radiusFor = (width: number) =>
-    Math.max(260, Math.min(width * 0.36, 560));
+    Math.max(190, Math.min(width * 0.34, 560));
 
   useEffect(() => {
     const stage = stageRef.current;
@@ -181,6 +181,16 @@ export default function Skills() {
       dragging.current = false;
     };
 
+    // While the stage has keyboard focus, stop the idle spin so the live
+    // "currently front" label stays put long enough to be read.
+    let focused = false;
+    const onFocus = () => {
+      focused = true;
+    };
+    const onBlur = () => {
+      focused = false;
+    };
+
     const onScroll = () => {
       const dy = window.scrollY - lastScrollY.current;
       lastScrollY.current = window.scrollY;
@@ -189,10 +199,21 @@ export default function Skills() {
       }
     };
 
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      e.preventDefault();
+      const dir = e.key === "ArrowRight" ? 1 : -1;
+      angleRef.current += dir * step * 0.5;
+      velRef.current = dir * 10;
+    };
+
     stage.addEventListener("pointerdown", onDown);
     stage.addEventListener("pointermove", onMove);
     stage.addEventListener("pointerup", onUp);
     stage.addEventListener("pointercancel", onUp);
+    stage.addEventListener("keydown", onKey);
+    stage.addEventListener("focus", onFocus);
+    stage.addEventListener("blur", onBlur);
     window.addEventListener("scroll", onScroll, { passive: true });
 
     const io = new IntersectionObserver(([en]) => {
@@ -210,7 +231,7 @@ export default function Skills() {
       if (!dragging.current) {
         angleRef.current += velRef.current;
         velRef.current *= 0.94;
-        if (!reduced) velRef.current += (0.05 - velRef.current) * 0.02; // ease to idle spin
+        if (!reduced && !focused) velRef.current += (0.05 - velRef.current) * 0.02; // ease to idle spin
       }
 
       position();
@@ -226,6 +247,9 @@ export default function Skills() {
       stage.removeEventListener("pointermove", onMove);
       stage.removeEventListener("pointerup", onUp);
       stage.removeEventListener("pointercancel", onUp);
+      stage.removeEventListener("keydown", onKey);
+      stage.removeEventListener("focus", onFocus);
+      stage.removeEventListener("blur", onBlur);
     };
   }, [n, step, rows, perRow, rowGap]);
 
@@ -241,8 +265,8 @@ export default function Skills() {
               Tools on a wheel.
             </h2>
           </div>
-          <p data-reveal className="max-w-[46ch] text-sm leading-relaxed text-fog">
-            {n} technologies across six disciplines. Drag the cylinder — or just keep scrolling, it listens either way.
+          <p id="skills-help" data-reveal className="max-w-[46ch] text-sm leading-relaxed text-fog">
+            {n} technologies across six disciplines. Drag the cylinder, use the arrow keys, or just keep scrolling — it listens either way.
           </p>
         </div>
       </div>
@@ -252,12 +276,15 @@ export default function Skills() {
         <div
           ref={stageRef}
           data-cursor
-          className="relative h-[480px] touch-pan-y select-none md:h-[560px]"
-          role="img"
+          className="skills-stage relative h-[480px] touch-pan-y select-none outline-offset-4 focus-visible:outline focus-visible:outline-amber md:h-[560px]"
+          role="group"
+          aria-roledescription="carousel"
+          aria-describedby="skills-help"
           aria-label={`Technology carousel. Currently front: ${activeItem.name} (${activeItem.category})`}
+          tabIndex={0}
         >
         {/* rotation hint: long curved arrows sitting right above the wheel */}
-        <div className="pointer-events-none absolute left-1/2 top-[54px] z-[500] -translate-x-1/2 text-fog/60" aria-hidden>
+        <div className="pointer-events-none absolute left-1/2 top-[54px] z-[500] -translate-x-1/2 text-fog/85" aria-hidden>
           <LongCurvedArrows className="h-auto w-[min(64vw,300px)]" />
         </div>
         <div
@@ -285,9 +312,19 @@ export default function Skills() {
           </p>
         </div>
         </div>
+
+        {/* Complete list for assistive tech — the visual wheel only announces
+            the front item, so keep the full inventory available as text. */}
+        <ul className="sr-only">
+          {SKILL_RINGS.map((g) => (
+            <li key={g.category}>
+              {g.category}: {g.items.join(", ")}
+            </li>
+          ))}
+        </ul>
       </div>
 
-      <p className="pb-4 text-center font-mono text-[10px] uppercase tracking-[0.2em] text-fog/60">
+      <p className="pb-4 text-center font-mono text-[10px] uppercase tracking-[0.2em] text-fog/85">
         {SKILL_RINGS.map((g) => g.category).join(" · ")}
       </p>
     </section>

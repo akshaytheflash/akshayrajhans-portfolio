@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CONTACT, IDENTITY } from "@/lib/data";
 import { useGenie, useReveal } from "@/lib/anim";
 
@@ -16,12 +16,24 @@ export default function Contact() {
   const genieRef = useGenie<HTMLElement>(false);
   const revealRef = useReveal<HTMLDivElement>();
   const [copied, setCopied] = useState(false);
+  const copyTimer = useRef<number | undefined>(undefined);
+  const yearRef = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    // Build-time `new Date()` is unstable under Cache Components; the year is
+    // filled in after mount, with a static fallback for no-JS visitors.
+    if (yearRef.current) yearRef.current.textContent = String(new Date().getFullYear());
+    return () => {
+      if (copyTimer.current) window.clearTimeout(copyTimer.current);
+    };
+  }, []);
 
   const copyEmail = async () => {
     try {
       await navigator.clipboard.writeText(IDENTITY.email);
       setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      if (copyTimer.current) window.clearTimeout(copyTimer.current);
+      copyTimer.current = window.setTimeout(() => setCopied(false), 2000);
     } catch {
       /* clipboard unavailable — the mailto link still works */
     }
@@ -48,12 +60,12 @@ export default function Contact() {
               data-cursor
               target={c.href.startsWith("http") ? "_blank" : undefined}
               rel={c.href.startsWith("http") ? "noopener noreferrer" : undefined}
-              className="group flex items-center justify-between gap-4 border-b border-bone/10 py-6 transition-colors duration-300 hover:bg-ink-2 md:py-8"
+              className="group flex flex-col items-start justify-between gap-1 border-b border-bone/10 py-6 transition-colors duration-300 hover:bg-ink-2 sm:flex-row sm:items-center sm:gap-4 md:py-8"
             >
               <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-fog">{c.label}</span>
-              <span className="flex items-center gap-4 font-display text-lg font-medium text-bone transition-colors duration-300 group-hover:text-amber md:text-2xl">
-                {c.value}
-                <span className="inline-block transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1">↗</span>
+              <span className="flex min-w-0 max-w-full items-center gap-3 font-display text-base font-medium text-bone transition-colors duration-300 group-hover:text-amber sm:text-lg md:text-2xl">
+                <span className="break-all">{c.value}</span>
+                <span aria-hidden className="shrink-0 inline-block transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1">↗</span>
               </span>
             </a>
           ))}
@@ -77,11 +89,14 @@ export default function Contact() {
           >
             {copied ? "Copied to clipboard" : "Copy email"}
           </button>
+          <span role="status" aria-live="polite" className="sr-only">
+            {copied ? "Email address copied to clipboard" : ""}
+          </span>
         </div>
 
         {/* Footer */}
-        <footer className="mt-28 flex flex-col gap-3 border-t border-bone/10 pt-6 font-mono text-[10px] uppercase tracking-[0.18em] text-fog/70 md:flex-row md:items-center md:justify-between">
-          <p>© 2026 {IDENTITY.name}</p>
+        <footer className="mt-28 flex flex-col gap-3 border-t border-bone/10 pt-6 font-mono text-[10px] uppercase tracking-[0.18em] text-fog/90 md:flex-row md:items-center md:justify-between">
+          <p>© <span ref={yearRef}>2026</span> {IDENTITY.name}</p>
           <p>Full-stack systems · REST APIs · Cybersecurity</p>
           <p>{IDENTITY.location}</p>
         </footer>

@@ -57,7 +57,7 @@ void main() {
 
   // Autonomous scan band so touch devices see the layer too
   float scan = fract(uTime * 0.045);
-  reveal += smoothstep(0.18, 0.0, abs(uv.x - scan * 1.5 + 0.25)) * 0.4;
+  reveal += smoothstep(0.18, 0.0, abs(uv.x - scan * 1.5 + 0.25)) * 0.28;
 
   vec2 duv = uv + (disp / uRes) * vec2(1.0, -1.0);
 
@@ -82,6 +82,8 @@ void main() {
 
 const MAX_POINTS = 24;
 const POINT_LIFE = 2.4; // seconds
+const GLYPH_W = 1600;
+const GLYPH_H = 800;
 
 function compile(gl: WebGLRenderingContext, type: number, src: string) {
   const sh = gl.createShader(type)!;
@@ -100,7 +102,7 @@ function paintGlyphLayer(w: number, h: number): HTMLCanvasElement {
   const c = document.createElement("canvas");
   c.width = w;
   c.height = h;
-  const ctx = c.getContext("2d", { willReadFrequently: true })!;
+  const ctx = c.getContext("2d")!;
   // Canvas 2D can't resolve CSS variables in `font` — read the generated
   // next/font family names from the root element.
   const rootStyles = getComputedStyle(document.documentElement);
@@ -179,6 +181,8 @@ export default function LiquidHero({ className = "" }: { className?: string }) {
     const uPoints = gl.getUniformLocation(prog, "uPoints");
     const uCover = gl.getUniformLocation(prog, "uCover");
 
+    let disposed = false;
+
     // Glyph texture
     const tex = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, tex);
@@ -186,26 +190,29 @@ export default function LiquidHero({ className = "" }: { className?: string }) {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    const glyph = paintGlyphLayer(2048, 1024);
+    // Canvas 2D draws top-down; WebGL samples bottom-up. Without this the
+    // monogram renders upside down and the caption is mirrored.
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+    const glyph = paintGlyphLayer(GLYPH_W, GLYPH_H);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, glyph);
     // Repaint once webfonts are ready so the monogram uses the display face
     document.fonts?.ready.then(() => {
-      const repainted = paintGlyphLayer(2048, 1024);
+      if (disposed) return;
+      const repainted = paintGlyphLayer(GLYPH_W, GLYPH_H);
       gl.bindTexture(gl.TEXTURE_2D, tex);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, repainted);
     });
 
     const TEX_ASPECT = 2.0;
     const points: { x: number; y: number; t: number }[] = [];
-  let mouse = { x: -9999, y: -9999 };
+    const mouse = { x: -9999, y: -9999 };
     const pointData = new Float32Array(MAX_POINTS * 3);
     let raf = 0;
     let running = false;
     let onScreen = true;
-    let disposed = false;
 
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, isLowPower() ? 1.25 : 1.75);
+      const dpr = Math.min(window.devicePixelRatio || 1, isLowPower() ? 1 : 1.5);
       const w = Math.round(canvas.clientWidth * dpr);
       const h = Math.round(canvas.clientHeight * dpr);
       if (w === 0 || h === 0) return;
@@ -227,7 +234,8 @@ export default function LiquidHero({ className = "" }: { className?: string }) {
       const rect = canvas.getBoundingClientRect();
       const x = (e.clientX - rect.left) * (canvas.width / rect.width);
       const y = (1 - (e.clientY - rect.top) / rect.height) * canvas.height;
-      mouse = { x, y };
+      mouse.x = x;
+      mouse.y = y;
       points.push({ x, y, t: performance.now() });
       if (points.length > MAX_POINTS) points.shift();
     };

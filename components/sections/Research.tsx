@@ -1,6 +1,6 @@
 "use client";
 
-import { RESEARCH } from "@/lib/data";
+import { RESEARCH, WRITING } from "@/lib/data";
 import { useFlythrough, useReveal } from "@/lib/anim";
 
 export default function Research() {
@@ -32,22 +32,49 @@ export default function Research() {
               className="group grid gap-4 border-b border-bone/10 py-10 transition-colors duration-500 hover:bg-ink-2 md:grid-cols-12 md:gap-8 md:px-4"
             >
               <div className="md:col-span-1">
-                <span className="font-mono text-xs text-amber/70">R{i + 1}</span>
+                <span className="font-mono text-xs text-amber/90">R{i + 1}</span>
               </div>
               <h3 className="font-display text-xl font-medium text-bone transition-colors duration-300 group-hover:text-amber md:col-span-4 md:text-2xl">
                 {r.title}
               </h3>
               <p className="max-w-[52ch] text-sm leading-relaxed text-fog md:col-span-5">{r.body}</p>
-              <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-fog/70 md:col-span-2 md:pt-1 md:text-right">
+              <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-fog/90 md:col-span-2 md:pt-1 md:text-right">
                 {r.evidence}
               </p>
             </article>
           ))}
         </div>
 
-        <p data-reveal className="mt-8 max-w-[58ch] font-mono text-[11px] leading-relaxed text-fog/70">
+        <p data-reveal className="mt-8 max-w-[58ch] font-mono text-[11px] leading-relaxed text-fog/90">
           Every interest above is grounded in something already shipped — the projects section is the evidence base.
         </p>
+
+        <a
+          data-reveal
+          data-cursor
+          href={WRITING.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="group mt-10 flex flex-col gap-2 border-t border-bone/10 pt-6 transition-colors duration-300 hover:border-amber/30 sm:flex-row sm:items-end sm:justify-between"
+        >
+          <span>
+            <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-amber">
+              Writing
+            </span>
+            <span className="mt-2 block font-display text-xl font-medium text-bone transition-colors duration-300 group-hover:text-amber md:text-2xl">
+              Practical security notes at {WRITING.outlet} ↗
+            </span>
+            <span className="mt-2 block max-w-[58ch] text-sm leading-relaxed text-fog">
+              {WRITING.blurb}
+            </span>
+          </span>
+          <span
+            aria-hidden
+            className="hidden font-mono text-[10px] uppercase tracking-[0.2em] text-fog/80 sm:block"
+          >
+            cyberheaven.eu
+          </span>
+        </a>
       </div>
     </section>
   );

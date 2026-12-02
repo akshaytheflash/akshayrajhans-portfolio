@@ -26,13 +26,13 @@ export const IDENTITY = {
 export const HERO = {
   kicker: "New Delhi · Open to opportunities",
   statement:
-    "Software engineering undergraduate building full-stack products, REST APIs, retrieval-augmented search, and cybersecurity tooling. Founder of Resumit AI, former software engineering intern at CSIR — National Physical Laboratory.",
+    "Founder of Resumit AI. I build full-stack products, retrieval systems, and security tooling — and sweat the part after the demo.",
 };
 
 export const ABOUT = {
   heading: "I build systems that have to work.",
   paragraphs: [
-    "Performance-driven engineer specializing in full-stack development, REST APIs, retrieval-augmented search, and cybersecurity tooling. I care about the part after the demo: the latency budget, the coverage number, the unauthorized request that no longer gets through.",
+    "I work on the part after the demo: the latency budget, the coverage number, the unauthorized request that no longer gets through. Full-stack development, REST APIs, retrieval-augmented search, and security tooling are the means — systems that hold up are the point.",
     "I ship measurable improvements — 85%+ API test coverage, 3× throughput under concurrent load, sub-300ms hash lookups, and hybrid retrieval across 36K+ passages. Founder of Resumit AI, built end-to-end solo: frontend, backend, LLM pipeline, DNS and deployment.",
     "Away from the keyboard I'm painting, running, or reading. The rest of my time goes to exploring AI automations and building at hackathons, with the occasional CTF scoreboard in between. The fastest way to understand a system is to build one — the second fastest is to attack one.",
   ],
@@ -197,7 +197,7 @@ export const SKILL_RINGS: { category: string; items: string[] }[] = [
 export const RESEARCH = {
   heading: "Where I point my curiosity.",
   intro:
-    "No publications yet — this is the working edge of what I build and read. Each interest below is already grounded in something I've shipped, and each project I take on is a small experiment in one of these directions.",
+    "This is the working edge of what I build and read. Each interest below is grounded in something I've shipped, and every project I take on is a small experiment in one of these directions.",
   interests: [
     {
       title: "Retrieval-Augmented Generation",
@@ -283,11 +283,18 @@ export const TIMELINE: TimelineEntry[] = [
 ];
 
 export const HONORS = [
-  { title: "1st Place — ClueQuest", org: "GTBIT, Delhi", period: "CTF" },
-  { title: "Finalist", org: "Cognitive Chaos Hackathon", period: "2025" },
-  { title: "Finalist", org: "Hack4Delhi Hackathon", period: "2025" },
-  { title: "Finalist", org: "Delhi Industrial Ideathon", period: "2025" },
+  { id: "cluequest", title: "1st Place — ClueQuest", org: "GTBIT, Delhi", period: "CTF" },
+  { id: "cognitive-chaos", title: "Finalist", org: "Cognitive Chaos Hackathon", period: "2025" },
+  { id: "hack4delhi", title: "Finalist", org: "Hack4Delhi Hackathon", period: "2025" },
+  { id: "delhi-ideathon", title: "Finalist", org: "Delhi Industrial Ideathon", period: "2025" },
 ];
+
+export const WRITING = {
+  outlet: "CyberHeaven",
+  url: "https://cyberheaven.eu",
+  blurb:
+    "Practical cybersecurity write-ups — attack paths, tooling, and the defensive lessons that come out of them.",
+};
 
 export const STATS = [
   { value: 88, suffix: "", label: "Public repositories" },

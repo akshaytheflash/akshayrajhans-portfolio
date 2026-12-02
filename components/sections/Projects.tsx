@@ -1,14 +1,16 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { PROJECTS, type Project } from "@/lib/data";
 import { useReveal } from "@/lib/anim";
+import ProjectArt from "@/components/ProjectArt";
 
 const Tunnel = dynamic(() => import("@/components/fx/Tunnel"), { ssr: false });
 
 function Links({ live, source }: { live?: string; source?: string }) {
   return (
-    <div className="flex gap-5">
+    <div className="relative z-10 flex gap-5">
       {live && (
         <a
           href={live}
@@ -58,6 +60,34 @@ function Eyebrow({ p }: { p: Project }) {
   );
 }
 
+/** Project name doubles as the case-study link; the ::after overlay makes the
+ *  whole card clickable while the live/source links sit above it. */
+function Title({ p, size }: { p: Project; size: "lg" | "sm" }) {
+  return (
+    <h3
+      className={
+        size === "lg"
+          ? "mt-5 font-display text-4xl font-semibold tracking-tight md:text-6xl lg:text-7xl"
+          : "mt-4 font-display text-2xl font-semibold tracking-tight md:text-3xl"
+      }
+    >
+      <Link
+        href={`/work/${p.id}`}
+        data-cursor
+        className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-offset-4"
+      >
+        {p.name}
+        <span
+          aria-hidden
+          className="ml-3 inline-block align-middle text-[0.42em] text-amber/40 transition-colors duration-300 group-hover:text-amber"
+        >
+          ↗
+        </span>
+      </Link>
+    </h3>
+  );
+}
+
 /** The largest card: one project gets the full width and the loudest type. */
 function Featured({ p }: { p: Project }) {
   return (
@@ -75,27 +105,45 @@ function Featured({ p }: { p: Project }) {
         className="absolute inset-x-0 top-0 h-px origin-left scale-x-0 bg-gradient-to-r from-amber/70 via-amber/30 to-transparent transition-transform duration-700 ease-out group-hover:scale-x-100"
       />
 
-      <div className="relative flex flex-col gap-10 p-7 md:gap-14 md:p-12">
-        <div>
-          <Eyebrow p={p} />
-          <h3 className="mt-5 font-display text-4xl font-semibold tracking-tight md:text-6xl lg:text-7xl">
-            {p.name}
-          </h3>
-          <p className="mt-6 max-w-[24ch] font-display text-xl leading-snug text-bone/90 md:max-w-[34ch] md:text-3xl">
-            {p.headline}
-          </p>
-          <p className="mt-5 max-w-[62ch] text-sm leading-relaxed text-fog md:text-base">{p.summary}</p>
+      <div className="relative p-7 md:p-12">
+        <Eyebrow p={p} />
+
+        <div className="grid gap-10 lg:grid-cols-[1.35fr_0.65fr] lg:items-center">
+          <div>
+            <Title p={p} size="lg" />
+            <p className="mt-6 max-w-[24ch] font-display text-xl leading-snug text-bone/90 md:max-w-[34ch] md:text-3xl">
+              {p.headline}
+            </p>
+            <p className="mt-5 max-w-[62ch] text-sm leading-relaxed text-fog md:text-base">
+              {p.summary}
+            </p>
+            <Link
+              href={`/work/${p.id}`}
+              data-cursor
+              className="relative z-10 mt-6 inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-amber"
+            >
+              Read the case study <span aria-hidden>→</span>
+            </Link>
+          </div>
+
+          <ProjectArt
+            id={p.id}
+            accent={p.accent}
+            className="w-full max-w-[440px] opacity-90 lg:justify-self-end"
+          />
         </div>
 
-        <div className="grid gap-8 md:grid-cols-[1fr_auto] md:items-end">
-          <div className="grid grid-cols-3 gap-4 border-t border-bone/10 pt-5">
+        <div className="mt-10 grid gap-8 border-t border-bone/10 pt-6 md:grid-cols-[1fr_auto] md:items-end">
+          <dl className="grid grid-cols-3 gap-4">
             {p.metrics.map((m) => (
               <div key={m.label}>
-                <p className="font-display text-xl font-medium text-bone md:text-3xl">{m.value}</p>
-                <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.18em] text-fog">{m.label}</p>
+                <dd className="font-display text-xl font-medium text-bone md:text-3xl">{m.value}</dd>
+                <dt className="mt-1 font-mono text-[10px] uppercase tracking-[0.18em] text-fog">
+                  {m.label}
+                </dt>
               </div>
             ))}
-          </div>
+          </dl>
           <div className="flex flex-col gap-4 md:items-end">
             <Stack items={p.stack} />
             <Links live={p.live} source={p.source} />
@@ -118,9 +166,11 @@ function Card({ p }: { p: Project }) {
       />
       <div>
         <Eyebrow p={p} />
-        <h3 className="mt-4 font-display text-2xl font-semibold tracking-tight md:text-3xl">{p.name}</h3>
+        <Title p={p} size="sm" />
         <p className="mt-4 font-display text-base leading-snug text-bone/90 md:text-lg">{p.headline}</p>
         <p className="mt-4 text-sm leading-relaxed text-fog">{p.summary}</p>
+
+        <ProjectArt id={p.id} accent={p.accent} className="mt-6 w-full max-w-[360px] opacity-90" />
       </div>
 
       <div>
@@ -148,11 +198,13 @@ export default function Projects() {
   const rest = PROJECTS.filter((p) => p.id !== featured.id);
 
   return (
-    <section id="work" aria-label="Projects">
+    <section aria-label="Projects">
       {/* Hyperspace transition into the work */}
       <Tunnel label="approaching work —" />
 
-      <div className="py-24 md:py-36">
+      {/* The anchor lives on the content, not the tunnel, so #work lands on the
+          heading instead of an empty transition screen. */}
+      <div id="work" className="scroll-mt-20 py-24 md:py-36">
         <div ref={revealRef} className="mx-auto max-w-[1400px] px-6 md:px-10">
           <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
             <div>

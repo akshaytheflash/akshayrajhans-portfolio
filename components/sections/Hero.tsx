@@ -22,8 +22,9 @@ export default function Hero() {
         </div>
       )}
 
-      {/* Atmospheric vignette */}
+      {/* Atmospheric vignette + readable scrim under the type */}
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_120%_90%_at_50%_50%,transparent_55%,rgba(10,10,12,0.9)_100%)]" />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[58%] bg-gradient-to-t from-ink via-ink/85 to-transparent" />
 
       {/* Content */}
       <div className="relative z-10 mx-auto flex h-full max-w-[1400px] flex-col justify-end px-6 pb-16 md:px-10 md:pb-20">
@@ -35,7 +36,7 @@ export default function Hero() {
           <span className="clip-reveal block overflow-hidden text-[13.5vw] font-semibold tracking-tight text-bone md:text-[9.5vw]">
             {IDENTITY.firstName}
           </span>
-          <span className="clip-reveal-delay block overflow-hidden text-[13.5vw] font-semibold tracking-tight text-bone/35 md:text-[9.5vw]">
+          <span className="clip-reveal-delay block overflow-hidden text-[13.5vw] font-semibold tracking-tight text-bone/45 md:text-[9.5vw]">
             {IDENTITY.lastName}
           </span>
         </h1>

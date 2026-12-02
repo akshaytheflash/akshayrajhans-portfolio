@@ -1,23 +1,25 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { TIMELINE, HONORS, STATS } from "@/lib/data";
 import { useInView, prefersReducedMotion } from "@/lib/hooks";
 import { useFlythrough, useReveal } from "@/lib/anim";
 
 function CountUp({ value, suffix, decimals = 0 }: { value: number; suffix: string; decimals?: number }) {
   const { ref, inView } = useInView<HTMLSpanElement>(0.6);
-  const [display, setDisplay] = useState("0");
+  const textRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
-    if (!inView) return;
+    const el = textRef.current;
+    if (!el || !inView) return;
     let raf = 0;
     const t0 = performance.now();
     const dur = prefersReducedMotion() ? 0 : 1600;
     const tick = (now: number) => {
       const p = dur === 0 ? 1 : Math.min(1, (now - t0) / dur);
       const eased = 1 - Math.pow(1 - p, 4);
-      setDisplay((value * eased).toFixed(decimals));
+      // Direct DOM write: no React render per frame.
+      el.textContent = (value * eased).toFixed(decimals);
       if (p < 1) raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
@@ -26,7 +28,7 @@ function CountUp({ value, suffix, decimals = 0 }: { value: number; suffix: strin
 
   return (
     <span ref={ref}>
-      {display}
+      <span ref={textRef}>0</span>
       {suffix}
     </span>
   );
@@ -39,25 +41,23 @@ export default function Timeline() {
 
   useEffect(() => {
     const line = lineRef.current;
-    if (!line || prefersReducedMotion()) return;
-    let ctx: gsap.Context | undefined;
-    (async () => {
-      const { default: gsap } = await import("gsap");
-      const { ScrollTrigger } = await import("gsap/ScrollTrigger");
-      gsap.registerPlugin(ScrollTrigger);
-      ctx = gsap.context(() => {
-        gsap.fromTo(
-          line,
-          { scaleY: 0 },
-          {
-            scaleY: 1,
-            ease: "none",
-            scrollTrigger: { trigger: line.parentElement, start: "top 75%", end: "bottom 45%", scrub: 0.5 },
-          },
-        );
-      });
-    })();
-    return () => ctx?.revert();
+    if (!line) return;
+    if (prefersReducedMotion()) {
+      line.style.transform = "scaleY(1)";
+      return;
+    }
+    line.style.transform = "scaleY(0)";
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        line.style.transition = "transform 1.6s cubic-bezier(0.16,1,0.3,1)";
+        line.style.transform = "scaleY(1)";
+        io.disconnect();
+      },
+      { threshold: 0.1 },
+    );
+    io.observe(line.parentElement ?? line);
+    return () => io.disconnect();
   }, []);
 
   return (
@@ -135,8 +135,8 @@ export default function Timeline() {
         {/* Honors — even column counts so the grid never leaves a hole */}
         <div className="mt-24 grid gap-px bg-bone/10 sm:grid-cols-2 lg:grid-cols-4">
           {HONORS.map((h) => (
-            <div key={h.title} data-reveal className="group bg-ink p-6 transition-colors duration-300 hover:bg-ink-2 md:p-8">
-              <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-amber/70">{h.period}</p>
+            <div key={h.id} data-reveal className="group bg-ink p-6 transition-colors duration-300 hover:bg-ink-2 md:p-8">
+              <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-amber/90">{h.period}</p>
               <p className="mt-3 font-display text-lg font-medium transition-colors duration-300 group-hover:text-amber">
                 {h.title}
               </p>
