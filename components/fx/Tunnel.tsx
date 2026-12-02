@@ -6,6 +6,54 @@ import { isLowPower, prefersReducedMotion } from "@/lib/hooks";
 type Star = { sx: number; sy: number; z: number };
 
 /**
+ * Static star streaks behind the canvas. The animated canvas paints over this
+ * when motion is allowed; with reduced motion (or before hydration) this keeps
+ * the transition from reading as an empty black block.
+ */
+const STATIC_STARS = Array.from({ length: 72 }, (_, i) => {
+  const angle = (i * 137.508 * Math.PI) / 180;
+  const r1 = 46 + ((i * 53) % 290);
+  const len = 8 + ((i * 29) % 64);
+  const cx = 500;
+  const cy = 300;
+  const squash = 0.56;
+  return {
+    x1: cx + Math.cos(angle) * r1,
+    y1: cy + Math.sin(angle) * r1 * squash,
+    x2: cx + Math.cos(angle) * (r1 + len),
+    y2: cy + Math.sin(angle) * (r1 + len) * squash,
+    opacity: 0.14 + ((i * 17) % 34) / 100,
+    width: i % 5 === 0 ? 1.5 : 1,
+    amber: i % 11 === 0,
+  };
+});
+
+function StaticStarfield() {
+  return (
+    <svg
+      viewBox="0 0 1000 600"
+      preserveAspectRatio="xMidYMid slice"
+      className="absolute inset-0 h-full w-full"
+      aria-hidden
+    >
+      {STATIC_STARS.map((s, i) => (
+        <line
+          key={i}
+          x1={s.x1}
+          y1={s.y1}
+          x2={s.x2}
+          y2={s.y2}
+          stroke={s.amber ? "#E8A33D" : "#ECEAE4"}
+          strokeWidth={s.width}
+          strokeOpacity={s.amber ? s.opacity + 0.12 : s.opacity}
+          strokeLinecap="round"
+        />
+      ))}
+    </svg>
+  );
+}
+
+/**
  * Hyperspace tunnel: star streaks radiating from the vanishing point.
  * Speed reacts to the visitor's own scroll velocity. Canvas 2D — cheap and smooth.
  */
@@ -65,8 +113,9 @@ export default function Tunnel({ label }: { label?: string }) {
       speed += (targetSpeed - speed) * 0.06;
       targetSpeed += (0.6 - targetSpeed) * 0.04; // decay back to idle
 
-      ctx.fillStyle = "#0a0a0c";
-      ctx.fillRect(0, 0, w, h);
+      // Transparent clear so the static starfield and gradient stay visible
+      // underneath; the animated streaks draw on top.
+      ctx.clearRect(0, 0, w, h);
 
       const cx = w / 2, cy = h / 2;
       const f = Math.min(w, h) * 0.9;
@@ -88,8 +137,8 @@ export default function Tunnel({ label }: { label?: string }) {
 
         const near = 1 - s.z;
         ctx.strokeStyle =
-          near > 0.82 ? "rgba(232,163,61,0.9)" : `rgba(236,234,228,${0.08 + near * 0.5})`;
-        ctx.lineWidth = 0.5 + near * 1.6;
+          near > 0.82 ? "rgba(232,163,61,0.95)" : `rgba(236,234,228,${0.18 + near * 0.55})`;
+        ctx.lineWidth = 0.6 + near * 1.5;
         ctx.beginPath();
         ctx.moveTo(x1, y1);
         ctx.lineTo(x2, y2);
@@ -108,9 +157,10 @@ export default function Tunnel({ label }: { label?: string }) {
   }, []);
 
   return (
-    <div className="relative h-[62vh] min-h-[380px] overflow-hidden md:h-[78vh]" aria-hidden={!!label ? undefined : true}>
+    <div className="relative h-[46vh] min-h-[300px] overflow-hidden md:h-[54vh]" aria-hidden={!!label ? undefined : true}>
       {/* Static fallback paints the same palette when motion is off */}
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_50%_50%_at_50%_50%,#181209_0%,#0a0a0c_75%)]" />
+      <StaticStarfield />
       <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
       {label && (
         <p className="absolute bottom-8 left-1/2 z-10 -translate-x-1/2 font-mono text-[10px] uppercase tracking-[0.3em] text-fog/80">
